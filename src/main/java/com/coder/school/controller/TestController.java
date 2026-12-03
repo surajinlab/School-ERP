@@ -11,6 +11,11 @@ public class TestController {
         return "Welcome to Student Dashboard";
     }
 
+    @GetMapping("/teacher/dashboard")
+    public String teacherDashboard() {
+        return "Welcome to Teacher Dashboard";
+    }
+
     @GetMapping("/admin/dashboard")
     public String adminDashboard() {
         return "Welcome to Admin Dashboard";

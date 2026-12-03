@@ -1,46 +1,32 @@
 package com.coder.school.config;
 
-import com.coder.school.jwt.JwtAuthenticationFilter;
-import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
 
 @Configuration
-@EnableWebSecurity
-@RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    private final DaoAuthenticationProvider authenticationProvider;
-
-
-
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository repository) throws Exception {
 
         http
                 .csrf(csrf -> csrf.disable())
 
-//                .securityContext(context -> context
-//                        .securityContextRepository(repository)
-//                        .requireExplicitSave(true)
-//                )
+                .securityContext(context -> context
+                        .securityContextRepository(repository)
+                        .requireExplicitSave(true)
+                )
 
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
+                                SessionCreationPolicy.IF_REQUIRED
                         )
                 )
-
-                .authenticationProvider(authenticationProvider)
 
                 .authorizeHttpRequests(auth -> auth
 
@@ -50,21 +36,18 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**")
                         .hasRole("ADMIN")
 
+                        .requestMatchers("/api/teacher/**")
+                        .hasAnyRole("TEACHER", "ADMIN")
+
                         .requestMatchers("/api/student/**")
-                        .hasAnyRole("STUDENT", "ADMIN")
+                        .hasAnyRole("STUDENT", "TEACHER", "ADMIN")
 
                         .anyRequest().authenticated()
                 )
 
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
-                //.logout(logout -> logout.disable());
-
-                // adding JWT filter
-                .addFilterBefore(
-                        jwtAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class
-                );
+                .logout(logout -> logout.disable());
 
         return http.build();
     }
