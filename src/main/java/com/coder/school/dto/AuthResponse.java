@@ -4,5 +4,4 @@ public record AuthResponse(
         String message,
         String username,
         String role
-) {
-}
+) {}
